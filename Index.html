@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gurugram Collector Rate Dashboard 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0a2540;--navy2:#16365e;
+  --green:#1e8449;--green-d:#176c3a;--green-bg:#e8f5ed;--green-bg2:#d4ebdc;
+  --orange:#e67e22;--orange-bg:#fdecdd;--orange-bg2:#fbdcc1;
+  --blue:#2563c8;--blue-bg:#e8f0fc;--blue-bg2:#d2e1f7;
+  --red:#c0392b;
+  --bg:#f4f6fb;--white:#fff;--border:#e3e8f1;--border2:#d4dae8;
+  --text:#1a1a2e;--muted:#7a8395;--muted-l:#a8b0c2;
+  --shadow-sm:0 1px 2px rgba(10,37,64,.04);
+  --shadow:0 2px 10px rgba(10,37,64,.06);
+  --shadow-lg:0 4px 20px rgba(10,37,64,.08);
+  --radius:12px;
+}
+html,body{height:100%}
+html{overflow-x:hidden}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* Devanagari text uses dedicated font for proper rendering */
+.dev{font-family:'Noto Sans Devanagari','Inter',sans-serif}
+
+/* ============ HEADER ============ */
+.hdr{background:#fff;padding:14px 32px;display:grid;grid-template-columns:160px 1fr 220px;align-items:center;gap:24px;border-bottom:1px solid var(--border)}
+.logo-wrap{display:flex;flex-direction:column;gap:0}
+.logo-img{height:42px;width:auto;object-fit:contain;display:block}
+.logo-tag{font-size:9.5px;color:#333;font-weight:500;letter-spacing:.1px;margin-top:2px}
+.hdr-title-wrap{text-align:center}
+.hdr-title{font-family:'Poppins',sans-serif;font-size:clamp(22px,2.8vw,34px);font-weight:800;color:var(--navy);letter-spacing:.5px;text-transform:uppercase;display:inline-block;position:relative;padding-bottom:8px;line-height:1.1}
+.hdr-title::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:80px;height:3px;background:var(--green);border-radius:2px}
+.hdr-note{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;color:#444;line-height:1.5;justify-self:end;max-width:220px}
+.hdr-note-i{width:18px;height:18px;flex-shrink:0;color:var(--muted);margin-top:1px}
+.hdr-note a{color:var(--green);font-weight:600;text-decoration:underline}
+
+/* ============ MAIN LAYOUT ============ */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;padding:18px 24px 24px;align-items:start;max-width:100%}
+.main{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+/* ============ KPI CARDS - DOMINANT ============ */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.kpi{background:#fff;border-radius:var(--radius);padding:24px 26px;display:flex;gap:20px;align-items:flex-start;box-shadow:var(--shadow);position:relative;overflow:hidden;border:1px solid var(--border);min-height:230px}
+.kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px}
+.kpi.g::after{background:linear-gradient(90deg,var(--green),var(--green-d))}
+.kpi.b::after{background:linear-gradient(90deg,var(--blue),#1e4ea3)}
+.kpi.o::after{background:linear-gradient(90deg,var(--orange),#c46010)}
+.kpi-icon{width:78px;height:78px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:36px}
+.kpi-icon.g{background:linear-gradient(135deg,var(--green-bg),var(--green-bg2));color:var(--green)}
+.kpi-icon.b{background:linear-gradient(135deg,var(--blue-bg),var(--blue-bg2));color:var(--blue)}
+.kpi-icon.o{background:linear-gradient(135deg,var(--orange-bg),var(--orange-bg2));color:var(--orange)}
+.kpi-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.kpi-lbl{font-size:12px;font-weight:700;color:#7a8395;letter-spacing:1px;text-transform:uppercase}
+.kpi-val{font-family:'Poppins',sans-serif;font-size:clamp(32px,3.6vw,46px);font-weight:700;line-height:1;letter-spacing:-1px;margin-top:2px}
+.kpi-val.g{color:var(--green)}
+.kpi-val.b{color:var(--blue)}
+.kpi-val.o{color:var(--orange)}
+.kpi-meta{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.kpi-meta-line{font-size:13px;line-height:1.25}
+.kpi-meta-line .vn{display:block;font-weight:600;color:var(--text)}
+.kpi-meta-line .vd{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.kpi-meta-bold .vn{font-weight:700}
+
+/* ============ SEARCH ROW ============ */
+.search-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.search-box{position:relative;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-sm);min-width:0}
+.search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search-input{width:100%;border:none;background:transparent;padding:14px 14px 14px 42px;font-size:13px;color:var(--text);outline:none;font-family:inherit;border-radius:10px}
+.search-input::placeholder{color:var(--muted-l)}
+.btn-primary{background:var(--green);color:#fff;border:none;border-radius:10px;padding:0 26px;height:48px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm);font-family:inherit;transition:background .15s;white-space:nowrap}
+.btn-primary:hover{background:var(--green-d)}
+.btn-secondary{background:#fff;color:var(--text);border:1px solid var(--border2);border-radius:10px;padding:0 22px;height:48px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm);font-family:inherit;transition:background .15s;white-space:nowrap}
+.btn-secondary:hover{background:var(--bg)}
+
+/* ============ TOP FILTERS ============ */
+.top-filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tf-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow-sm);min-height:90px;display:flex;flex-direction:column;justify-content:space-between}
+.tf-lbl{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--green-d);letter-spacing:.9px;text-transform:uppercase;margin-bottom:8px}
+.tf-lbl svg{width:14px;height:14px;color:var(--green)}
+.tf-sel-wrap{position:relative}
+.tf-sel{appearance:none;width:100%;border:1px solid var(--border2);border-radius:8px;background:#fff;padding:10px 30px 10px 12px;font-size:13px;color:var(--text);outline:none;cursor:pointer;font-family:inherit}
+.tf-sel:focus{border-color:var(--green)}
+.tf-sel-wrap::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+
+/* ============ TABLE TOOLBAR ============ */
+.tbl-toolbar{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 0;flex-wrap:wrap;gap:8px}
+.tgl-wrap{display:flex;align-items:center;gap:10px}
+.tgl-wrap-label{font-size:13px;font-weight:600;color:var(--text)}
+.tgl-sw{position:relative;display:inline-block;width:46px;height:24px}
+.tgl-sw input{display:none}
+.tgl-track{position:absolute;inset:0;background:#cfd6e6;border-radius:24px;cursor:pointer;transition:background .2s}
+.tgl-track::before{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tgl-sw input:checked+.tgl-track{background:var(--green)}
+.tgl-sw input:checked+.tgl-track::before{transform:translateX(22px)}
+.tgl-state-text{font-size:11px;font-weight:700;color:var(--green);min-width:24px}
+.tgl-state-text.off{color:var(--muted)}
+.tbl-records{font-size:12px;color:var(--muted);font-weight:500}
+
+/* ============ TABLE ============ */
+.tbl-wrap{background:#fff;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.tbl-scroll{overflow-x:auto;overflow-y:auto;max-height:560px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+thead th{position:sticky;top:0;z-index:5;background:#f7f9fc;color:var(--navy);font-size:10.5px;font-weight:700;padding:11px 6px;text-align:left;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;letter-spacing:.2px;line-height:1.2;white-space:normal}
+thead th:hover{background:#eef2f8}
+.sa::after{content:" ▲";font-size:8px;color:var(--green);opacity:.85}
+.sd::after{content:" ▼";font-size:8px;color:var(--green);opacity:.85}
+tbody tr{border-bottom:1px solid #f0f3f9;transition:background .12s}
+tbody tr:hover{background:#fafbfd}
+tbody td{padding:10px 6px;font-size:11.5px;color:var(--text);vertical-align:middle;line-height:1.3;word-break:break-word;overflow-wrap:break-word}
+td .vn{display:block;font-weight:500;color:var(--text);line-height:1.25}
+td .vd{display:block;font-size:10.5px;color:var(--muted-l);margin-top:1px;line-height:1.2}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.cnt{text-align:center}
+.pct-0{color:var(--muted)}
+.pct-pos{color:var(--green);font-weight:600}
+.pct-strong{color:var(--green-d);font-weight:700}
+.yn-yes{color:var(--green);font-weight:600}
+.yn-no{color:var(--muted)}
+.pdf-link{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;color:var(--red);background:#fdeeec;text-decoration:none;transition:background .15s}
+.pdf-link:hover{background:#fbd8d3}
+.empty-r td{text-align:center !important;padding:40px 20px !important;color:var(--muted);font-style:italic}
+
+/* Toggle switch in table */
+.row-tgl{position:relative;display:inline-block;width:34px;height:18px;vertical-align:middle}
+.row-tgl input{display:none}
+.row-tgl .rt-track{position:absolute;inset:0;background:#cfd6e6;border-radius:18px;cursor:pointer;transition:background .15s}
+.row-tgl .rt-track::before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.row-tgl input:checked+.rt-track{background:var(--green)}
+.row-tgl input:checked+.rt-track::before{transform:translateX(16px)}
+
+/* Custom scrollbar */
+.tbl-scroll::-webkit-scrollbar{width:8px;height:8px}
+.tbl-scroll::-webkit-scrollbar-track{background:#f4f6fb}
+.tbl-scroll::-webkit-scrollbar-thumb{background:#cfd6e6;border-radius:4px}
+.tbl-scroll::-webkit-scrollbar-thumb:hover{background:#a8b0c2}
+
+/* ============ SIDEBAR ============ */
+.sidebar{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;position:sticky;top:18px}
+.sb-title{background:var(--green);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;text-align:center;padding:13px 14px;text-transform:uppercase;font-family:'Poppins',sans-serif}
+.sb-body{padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.sb-f{display:flex;flex-direction:column;gap:6px}
+.sb-lbl{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--navy)}
+.sb-lbl svg{width:13px;height:13px;color:var(--green)}
+.sb-sel-wrap{position:relative}
+.sb-sel{appearance:none;width:100%;border:1px solid var(--border2);border-radius:8px;background:#fff;padding:9px 28px 9px 11px;font-size:12.5px;color:var(--text);outline:none;cursor:pointer;font-family:inherit}
+.sb-sel:focus{border-color:var(--green)}
+.sb-sel-wrap::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sb-export{margin:6px 14px 16px;background:var(--green);color:#fff;border:none;border-radius:10px;padding:16px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm);font-family:inherit;transition:background .15s}
+.sb-export:hover{background:var(--green-d)}
+.sb-export svg{width:20px;height:20px}
+
+/* ============ LOADING / ERROR OVERLAY ============ */
+#loadingOverlay{position:fixed;inset:0;background:rgba(244,246,251,0.97);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.spinner{width:54px;height:54px;border:5px solid #cfd6e6;border-top-color:var(--green);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-msg{font-size:14px;font-weight:600;color:var(--navy);text-align:center;max-width:560px;padding:0 16px}
+.load-sub{font-size:11px;color:#666;font-style:italic;text-align:center;max-width:560px;padding:0 16px}
+.err-box{max-width:640px;background:#fff;border:1px solid var(--red);border-left:4px solid var(--red);border-radius:8px;padding:18px 22px;box-shadow:var(--shadow)}
+.err-title{font-size:14px;font-weight:800;color:var(--red);margin-bottom:6px}
+.err-msg{font-size:12px;color:var(--text);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+.err-detail{font-size:10px;color:#666;font-family:monospace;margin-top:8px;background:#f8fafd;padding:6px 8px;border-radius:4px;max-height:140px;overflow:auto;word-break:break-all;white-space:pre-wrap}
+.err-retry{margin-top:12px;background:var(--green);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:12px;font-weight:700;cursor:pointer}
+.err-retry:hover{background:var(--green-d)}
+.hidden{display:none !important}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1280px){
+  .layout{grid-template-columns:minmax(0,1fr) 230px;gap:14px;padding:14px 16px}
+  .kpi{padding:20px;min-height:210px}
+  .kpi-val{font-size:36px}
+}
+@media (max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static}
+  .sb-body{flex-direction:row;flex-wrap:wrap}
+  .sb-f{flex:1 1 200px}
+}
+@media (max-width:880px){
+  .kpi-row{grid-template-columns:1fr}
+  .top-filters{grid-template-columns:repeat(2,1fr)}
+  .search-row{grid-template-columns:1fr;gap:8px}
+  .hdr{grid-template-columns:1fr;text-align:center;padding:14px 16px;gap:10px}
+  .logo-wrap{align-items:center}
+  .hdr-note{justify-self:center;max-width:none}
+}
+@media (max-width:560px){
+  .top-filters{grid-template-columns:1fr}
+  .sb-body{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- Loading / error overlay -->
+<div id="loadingOverlay">
+  <div class="spinner" id="loadSpinner"></div>
+  <div class="load-msg" id="loadMsg">Loading Collector Rate data…</div>
+  <div class="load-sub" id="loadSub">Fetching live data from Google Sheets</div>
+  <div class="err-box hidden" id="errBox">
+    <div class="err-title">⚠ Unable to load data</div>
+    <div class="err-msg" id="errMsg"></div>
+    <div class="err-detail" id="errDetail"></div>
+    <button class="err-retry" onclick="bootstrap()">Retry</button>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <div class="logo-wrap">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD/wAARCACMAPwDACIAAREBAhEB/9sAQwAIBgYHBgUIBwcHCQkICgwUDQwLCwwZEhMPFB0aHx4dGhwcICQuJyAiLCMcHCg3KSwwMTQ0NB8nOT04MjwuMzQy/9sAQwEJCQkMCwwYDQ0YMiEcITIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIy/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMAAAERAhEAPwCzH/q0+g/lTqbH/q0+g/lTq8I+bCiiigDy/wCJll5WrWt6o+WeIqT6sp6/kRXC1678RLP7T4aM4HzW0qvnvtPykfmRXkVerhZXp+h7WDnzUl5C969Q+GVl5elXd4w5mkCLn0UZyP8Avr9K8u6mvc/DFl9g8NWEBGG8re3rlvmIP0Jx+FLFytTt3FjZ8tJrua9FFFeWeMFcj4l8cW+kO1rZqtxeLwxJ+SM+/qfbt69qn8beIG0TSRHA227ucqhHVFHVvryMfn2rx4kk5PJPUmuvD4fn96Wx24XDKp78tjW1DxNrOpMftF9LsP8AAh2Lj6DisjOSTSVp6ZoWpawzLY2ry7Ty2QFH4nivQSjBaaHqKMYLTRGZT0keM5R2U+qnFaOoaBqGmSvHcQ4ZMbtpDYyAe31rLxWlmkn3GnGS01NW11y5gIEn71P9rr+ddFbXMV3CJYjkHgg9QfQ1xNX9Juza3qjP7t8K1engswnCShN3icmIwkZpyjudbRRRX0R44EA9RkGuJu4vIupYz/CxArtq5jX4fLv946SKD+PT+leXm1PmpKS6HdgJ2qcvcyaMc4oq5p0Pn38KHpuBP0FfPRjzNLues2krs6y1h8i1iixgqoB+vf8AWpaKK+zhDliorofOzk5Scn1CiiiqJO/+Cv8AyUa4/7BM3/o6GvoKvn34K/wDJRrj/ABBM3/o6GvoKvl8y/wB5l8j3MH/BX9dQooorgOk8Jj/1afQfyp1Nj/1afQfyp1eEfNnJ/Eb/AJFb/tun9a474d3v2bxMsJPy3MbR89Mj5h/LH412HxG/5Fb/tun9a834d3v2bxMsJPy3MbR89Mj5h/LH412HxG/5Fb/tun9a870+tq1V/ePCw5aqOKFe7+HP+Ra03/r2T/wBBFeFRRRQAV8++KV79m8TLbSbt0s+ztH0UfN/PH512FRRQAUUUUAFfPvgr/yUa4/7BM3/AKOhr6Cr59+Cv/JSrf/sEzf+joa+gq+XzL/eZfI9zB/wV/XUKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=" alt="M3M Logo" class="logo-img">
+    <div class="logo-tag">Our Expertise. Your Joy.</div>
+  </div>
+  <div class="hdr-title-wrap">
+    <h1 class="hdr-title">Collector Rate Dashboard</h1>
+  </div>
+  <div class="hdr-note">
+    <svg class="hdr-note-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <div>Data as per Collector Rate List.<br>Click on <a href="#" id="pdfLinkRef" target="_blank" rel="noopener noreferrer">PDF link</a> to verify it.</div>
+  </div>
+</header>
+
+<!-- ============ MAIN LAYOUT ============ -->
+<div class="layout">
+  <div class="main">
+
+    <!-- KPI CARDS - DOMINANT -->
+    <div class="kpi-row">
+      <div class="kpi g">
+        <div class="kpi-icon g">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-lbl">Highest Increase %</div>
+          <div class="kpi-val g" id="kpiHP">—</div>
+          <div class="kpi-meta" id="kpiHPInfo"></div>
+        </div>
+      </div>
+
+      <div class="kpi b">
+        <div class="kpi-icon b">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-lbl">Average Increase %</div>
+          <div class="kpi-val b" id="kpiAP">—</div>
+          <div class="kpi-meta" id="kpiAPInfo"></div>
+        </div>
+      </div>
+
+      <div class="kpi o">
+        <div class="kpi-icon o">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13h12M9 21l3-4 3 4"/><path d="M12 8v9"/></svg>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-lbl">Highest Current Rate</div>
+          <div class="kpi-val o" id="kpiHR">—</div>
+          <div class="kpi-meta" id="kpiHRInfo"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH ROW -->
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="fSearch" type="text" placeholder="Search by Village, Property Type, Sub Type, NH/NPR/SPR, Rate, etc…">
+      </div>
+      <button class="btn-primary" onclick="run()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Search
+      </button>
+      <button class="btn-secondary" onclick="resetAll()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Reset Filters
+      </button>
+    </div>
+
+    <!-- TOP FILTERS -->
+    <div class="top-filters">
+      <div class="tf-card">
+        <div class="tf-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>District</div>
+        <div class="tf-sel-wrap"><select class="tf-sel" id="fDistrict"><option value="">All</option></select></div>
+      </div>
+      <div class="tf-card">
+        <div class="tf-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>Tehsil</div>
+        <div class="tf-sel-wrap"><select class="tf-sel" id="fTehsil"><option value="">All</option></select></div>
+      </div>
+      <div class="tf-card">
+        <div class="tf-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Village</div>
+        <div class="tf-sel-wrap"><select class="tf-sel" id="fVillage"><option value="">All</option></select></div>
+      </div>
+      <div class="tf-card">
+        <div class="tf-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Segment</div>
+        <div class="tf-sel-wrap"><select class="tf-sel" id="fSegment"><option value="">All</option></select></div>
+      </div>
+    </div>
+
+    <!-- TABLE TOOLBAR -->
+    <div class="tbl-toolbar">
+      <div class="tgl-wrap">
+        <span class="tgl-wrap-label">Show Selected</span>
+        <label class="tgl-sw"><input type="checkbox" id="fOnlySel"><span class="tgl-track"></span></label>
+        <span class="tgl-state-text off" id="tglSt">OFF</span>
+      </div>
+      <div class="tbl-records" id="tblInfo">— records</div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <table>
+          <colgroup>
+            <col style="width:52px"><col style="width:48px"><col style="width:7%">
+            <col style="width:7%"><col style="width:9%"><col style="width:9%">
+            <col style="width:8%"><col style="width:8%"><col style="width:5.5%">
+            <col style="width:5.5%"><col style="width:8.5%"><col style="width:8.5%">
+            <col style="width:5%"><col style="width:6.5%"><col style="width:5%">
+            <col style="width:42px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="cnt">Selected</th>
+              <th data-s="rank" class="cnt">S.No.</th>
+              <th data-s="district">District</th>
+              <th data-s="tehsil">Tehsil</th>
+              <th data-s="village">Village</th>
+              <th data-s="segment">Segment</th>
+              <th data-s="propType">Property Type</th>
+              <th data-s="propSub">Property<br>Sub Type</th>
+              <th data-s="np" class="cnt">Normal/<br>Prime</th>
+              <th data-s="nh" class="cnt">NH/<br>NPR/SPR</th>
+              <th data-s="oldRate" class="num">Old Rate (2025)</th>
+              <th data-s="newRate" class="num">New Rate (2026)</th>
+              <th data-s="unit" class="cnt">Unit</th>
+              <th data-s="inc" class="num">Increase</th>
+              <th data-s="pct" class="num">% Inc.</th>
+              <th class="cnt">PDF</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sb-title">Additional Features</div>
+    <div class="sb-body">
+      <div class="sb-f">
+        <div class="sb-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Property Type</div>
+        <div class="sb-sel-wrap"><select class="sb-sel" id="fPropType"><option value="">All</option></select></div>
+      </div>
+      <div class="sb-f">
+        <div class="sb-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Property Sub Type</div>
+        <div class="sb-sel-wrap"><select class="sb-sel" id="fPropSub"><option value="">All</option></select></div>
+      </div>
+      <div class="sb-f">
+        <div class="sb-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M3 21v-1a7 7 0 0 1 18 0v1"/></svg>Normal/Prime</div>
+        <div class="sb-sel-wrap"><select class="sb-sel" id="fNP"><option value="">All</option><option value="N">Normal</option><option value="P">Prime</option></select></div>
+      </div>
+      <div class="sb-f">
+        <div class="sb-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>NH/NPR/SPR</div>
+        <div class="sb-sel-wrap"><select class="sb-sel" id="fNH"><option value="">All</option><option value="Yes">Yes</option><option value="No">No</option></select></div>
+      </div>
+      <div class="sb-f">
+        <div class="sb-lbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Unit</div>
+        <div class="sb-sel-wrap"><select class="sb-sel" id="fUnit"><option value="">All</option><option value="Ekad">Per Acre</option><option value="Sq. Yard">Sq. Yard</option><option value="Sq. Feet">Sq. Feet</option><option value="Canal">Canal</option></select></div>
+      </div>
+      <select id="fYear" style="display:none"><option value="new">2026-27</option></select>
+      <select id="fTopBot" style="display:none"><option value=""></option></select>
+    </div>
+    <button class="sb-export" onclick="exportPDF()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      EXPORT PDF
+    </button>
+  </aside>
+</div>
+
+<script>
+/* ============================================================
+   LIVE DATA SOURCE
+   ============================================================ */
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0jxjAnzWp_tE2Q-Ovt33xrHO4DrKqahf-So3PIy5xjYFlZzf0R4PgjguL8KFj7CA5Dm09cg1mI6ts/pub?gid=0&single=true&output=csv';
+
+/* Column header patterns - the parser will scan the first CSV row and
+   find the index of each logical field. This is robust to column reorder
+   and to the new District (and optional Devanagari) columns. */
+const COL_PATTERNS = {
+  selected:    [['selected'],['select']],
+  sNo:         [['s.no'],['s. no'],['sno'],['serial'],['sr.'],['sr no']],
+  district:    [['district']],
+  districtDev: [['district','hi'],['district','hindi'],['district','dev'],['जिला']],
+  tehsil:      [['tehsil']],
+  tehsilDev:   [['tehsil','hi'],['tehsil','hindi'],['tehsil','dev'],['तहसील']],
+  village:     [['village']],
+  villageDev:  [['village','hi'],['village','hindi'],['village','dev'],['गांव'],['गाँव']],
+  segment:     [['segment']],
+  segmentDev:  [['segment','hi'],['segment','hindi'],['segment','dev']],
+  propType:    [['property type'],['prop type'],['property','type']],
+  propTypeDev: [['property type','hi'],['property type','hindi'],['property type','dev']],
+  propSub:     [['property sub'],['sub type'],['subtype']],
+  propSubDev:  [['property sub','hi'],['sub type','hi'],['property sub','hindi']],
+  nh:          [['nh/npr/spr'],['nh-npr-spr'],['nh/npr'],['nh']],
+  np:          [['normal/prime'],['normal prime'],['n/p']],
+  oldRate:     [['old rate'],['rate (2025)'],['2025']],
+  newRate:     [['new rate'],['rate (2026)'],['2026']],
+  unit:        [['unit']],
+  unitDev:     [['unit','hi'],['unit','dev']],
+  increase:    [['increase']],  /* numeric increase */
+  pct:         [['% increase'],['percentage'],['percent'],['%']],
+  freeze:      [['freeze']],
+  pdf:         [['pdf link'],['pdf'],['open document'],['document'],['link']],
+  page:        [['page']]
+};
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s||'').toLowerCase().replace(/[_\-\s]+/g,' ').trim();
+
+function detectColumns(headerRow) {
+  const heads = headerRow.map(h => norm(h));
+  const map = {};
+  for (const [field, patterns] of Object.entries(COL_PATTERNS)) {
+    let idx = -1;
+    for (let i=0; i<heads.length; i++) {
+      const h = heads[i];
+      if (!h) continue;
+      for (const pat of patterns) {
+        // pat is array of substrings - all must be present
+        const allMatch = pat.every(p => h.includes(norm(p)));
+        if (allMatch) {
+          // For "increase" we need to EXCLUDE % increase column
+          if (field === 'increase' && (h.includes('%') || h.includes('percent'))) continue;
+          // For the pdf URL: 'Open PDF link' is the clickable URL (preferred via earlier
+          // position in the iteration); only exclude the Page column so we don't grab that.
+          if (field === 'pdf' && h.includes('page')) continue;
+          // For the page column, must contain 'page'
+          if (field === 'page' && !h.includes('page')) continue;
+          // For plain "village/tehsil/segment/district/property type/sub type/unit",
+          // we want the Roman one — skip if it contains hi/hindi/dev
+          if (['district','tehsil','village','segment','propType','propSub','unit'].includes(field)) {
+            if (h.includes('hi') || h.includes('hindi') || h.includes('dev') || /[\u0900-\u097F]/.test(headerRow[i])) {
+              continue;
+            }
+          }
+          idx = i; break;
+        }
+      }
+      if (idx !== -1) break;
+    }
+    map[field] = idx;
+  }
+  return map;
+}
+
+/* Runtime state */
+let DATA = [];
+let filtered = [];
+let sCol = 'rank';
+let sDir = 1;
+let selSet = new Set();
+let COL_MAP = {};
+
+/* ============================================================
+   CSV PARSING
+   ============================================================ */
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else { field += c; }
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+      else if (c === '\r') {}
+      else field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  while (rows.length && rows[rows.length - 1].every(c => c === '' || c == null)) rows.pop();
+  return rows;
+}
+
+/* ============================================================
+   VALUE COERCION
+   ============================================================ */
+function toNumber(v) {
+  if (v == null) return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  let s = String(v).trim();
+  if (!s) return 0;
+  s = s.replace(/[₹$€£,\s]/g, '');
+  const hadPct = /%$/.test(s);
+  s = s.replace(/%$/, '');
+  if (!s || s === '-' || s.toLowerCase() === 'na' || s.toLowerCase() === 'n/a') return 0;
+  const n = parseFloat(s);
+  if (!isFinite(n)) return 0;
+  return hadPct ? n / 100 : n;
+}
+function toPercent(v) {
+  if (v == null) return 0;
+  if (typeof v === 'number') return Math.abs(v) > 1 ? v / 100 : v;
+  let s = String(v).trim();
+  if (!s) return 0;
+  const hadPct = /%/.test(s);
+  s = s.replace(/[%,\s₹]/g, '');
+  if (!s || s === '-') return 0;
+  const n = parseFloat(s);
+  if (!isFinite(n)) return 0;
+  if (hadPct) return n / 100;
+  return Math.abs(n) > 1 ? n / 100 : n;
+}
+function toNP(v) {
+  if (v == null) return 1;
+  const s = String(v).trim().toLowerCase();
+  if (!s || s === 'n' || s === 'normal' || s === '1' || s === 'true' || s === 'yes') return 1;
+  if (s === 'p' || s === 'prime' || s === '0' || s === 'false' || s === 'no') return 0;
+  const n = parseFloat(s);
+  if (!isNaN(n)) return n ? 1 : 0;
+  return 1;
+}
+function toYesNo(v) {
+  if (v == null) return 'No';
+  const s = String(v).trim().toLowerCase();
+  if (!s) return 'No';
+  if (['yes','y','true','1','nh','npr','spr'].includes(s)) return 'Yes';
+  return 'No';
+}
+function toBool(v) {
+  if (v == null) return false;
+  const s = String(v).trim().toLowerCase();
+  return ['true','1','yes','y','x','✓','on'].includes(s);
+}
+function safeStr(v) { return v == null ? '' : String(v).trim(); }
+
+function cellAt(cols, field) {
+  const i = COL_MAP[field];
+  return (i == null || i < 0) ? '' : (cols[i] != null ? cols[i] : '');
+}
+
+/* ============================================================
+   ROW BUILDER
+   ============================================================ */
+function rowFromCSV(cols, idx) {
+  return {
+    rank: toNumber(cellAt(cols, 'sNo')) || (idx + 1),
+    selected: toBool(cellAt(cols, 'selected')),
+    district: safeStr(cellAt(cols, 'district')),
+    districtDev: safeStr(cellAt(cols, 'districtDev')),
+    tehsil: safeStr(cellAt(cols, 'tehsil')),
+    tehsilDev: safeStr(cellAt(cols, 'tehsilDev')),
+    village: safeStr(cellAt(cols, 'village')),
+    villageDev: safeStr(cellAt(cols, 'villageDev')),
+    segment: safeStr(cellAt(cols, 'segment')),
+    segmentDev: safeStr(cellAt(cols, 'segmentDev')),
+    propType: safeStr(cellAt(cols, 'propType')),
+    propTypeDev: safeStr(cellAt(cols, 'propTypeDev')),
+    propSub: safeStr(cellAt(cols, 'propSub')),
+    propSubDev: safeStr(cellAt(cols, 'propSubDev')),
+    nh: toYesNo(cellAt(cols, 'nh')),
+    np: toNP(cellAt(cols, 'np')),
+    oldRate: toNumber(cellAt(cols, 'oldRate')),
+    newRate: toNumber(cellAt(cols, 'newRate')),
+    unit: safeStr(cellAt(cols, 'unit')),
+    unitDev: safeStr(cellAt(cols, 'unitDev')) || unitDevFallback(safeStr(cellAt(cols, 'unit'))),
+    increase: toNumber(cellAt(cols, 'increase')),
+    pct: toPercent(cellAt(cols, 'pct')),
+    pdf: safeStr(cellAt(cols, 'pdf')),
+    page: toNumber(cellAt(cols, 'page')) || 1
+  };
+}
+
+const UNIT_DEV_MAP = {'Ekad':'एकड़','Acre':'एकड़','Sq. Yard':'वर्ग गज','Sq. Feet':'वर्ग फुट','Canal':'कनाल'};
+function unitDevFallback(u) { return UNIT_DEV_MAP[u] || ''; }
+
+/* ============================================================
+   DATA LOADER (fetch + proxy fallbacks)
+   ============================================================ */
+function buildFetchCandidates() {
+  const fresh = CSV_URL + (CSV_URL.includes('?') ? '&' : '?') + '_=' + Date.now();
+  const enc = encodeURIComponent(fresh);
+  return [
+    { label: 'Direct (no proxy)', url: fresh },
+    { label: 'CORS Proxy (Allorigins)', url: 'https://api.allorigins.win/raw?url=' + enc },
+    { label: 'CORS Proxy (corsproxy.io)', url: 'https://corsproxy.io/?' + enc },
+    { label: 'CORS Proxy (thingproxy)', url: 'https://thingproxy.freeboard.io/fetch/' + fresh },
+    { label: 'CORS Proxy (codetabs)', url: 'https://api.codetabs.com/v1/proxy?quest=' + enc }
+  ];
+}
+async function fetchCSVText() {
+  const candidates = buildFetchCandidates();
+  const errors = [];
+  for (const c of candidates) {
+    try {
+      const resp = await fetch(c.url, { method: 'GET', redirect: 'follow', cache: 'no-store', mode: 'cors' });
+      if (!resp.ok) { errors.push(`${c.label}: HTTP ${resp.status}`); continue; }
+      let text = await resp.text();
+      if (c.label.includes('Allorigins')) {
+        try { const json = JSON.parse(text); if (json.contents) text = json.contents; } catch (e) {}
+      }
+      if (!text || text.length < 10) { errors.push(`${c.label}: empty`); continue; }
+      if (!text.includes(',') || !text.includes('\n')) { errors.push(`${c.label}: not CSV`); continue; }
+      console.log(`[Dashboard] ✅ CSV fetched via ${c.label} (${text.length} bytes)`);
+      return text;
+    } catch (e) {
+      errors.push(`${c.label}: ${e.message || e}`);
+    }
+  }
+  const err = new Error(`All fetch strategies failed:\n${errors.join('\n')}`);
+  err.attempts = errors;
+  throw err;
+}
+
+async function loadData() {
+  const text = await fetchCSVText();
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('CSV contains no data rows');
+  const headerRow = rows[0];
+  COL_MAP = detectColumns(headerRow);
+  console.log('[Dashboard] Column map detected:', COL_MAP);
+  console.log('[Dashboard] Headers seen:', headerRow);
+
+  const converted = [];
+  for (let i = 1; i < rows.length; i++) {
+    const cols = rows[i];
+    if (!cols || cols.every(c => !c || !String(c).trim())) continue;
+    const t = safeStr(cellAt(cols, 'tehsil')), v = safeStr(cellAt(cols, 'village'));
+    if (!t && !v) continue;
+    converted.push(rowFromCSV(cols, i-1));
+  }
+  if (!converted.length) throw new Error('CSV parsed but 0 usable rows.');
+  console.log(`[Dashboard] Loaded ${converted.length} rows`);
+  return converted;
+}
+
+/* ============================================================
+   FORMATTING HELPERS
+   ============================================================ */
+function fmtRaw(v) { if (v == null || isNaN(v)) return '—'; return Number(v).toLocaleString('en-IN',{maximumFractionDigits:0}); }
+function fmtRate(v, unit) {
+  if (v == null || isNaN(v)) return '—';
+  if (unit === 'Ekad' || unit === 'Acre') return (v / 1e7).toFixed(2)+' Cr';
+  if (Math.abs(v) >= 1e7) return (v/1e7).toFixed(2)+' Cr';
+  if (Math.abs(v) >= 1e5) return (v/1e5).toFixed(2)+' L';
+  return Number(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+}
+function fmtPct(p) { if (Math.abs(p) < 0.00001) return '0.00%'; return (p*100).toFixed(2)+'%'; }
+function pctCls(p) { const v = p*100; if (v<=0) return 'pct-0'; if (v<25) return 'pct-pos'; return 'pct-strong'; }
+function unitShort(unit) { if (unit === 'Ekad') return 'Acre'; return unit||''; }
+
+/* Bilingual cell: Roman on top, Devanagari directly below */
+function biCell(roman, dev) {
+  const r = safeStr(roman) || '—';
+  const d = safeStr(dev);
+  if (!d || d === r) return `<span class="vn">${r}</span>`;
+  return `<span class="vn">${r}</span><span class="vd dev">${d}</span>`;
+}
+
+/* ============================================================
+   DROPDOWN POPULATION
+   ============================================================ */
+function uniqVals(key, arr) {
+  return [...new Set((arr||DATA).map(r=>r[key]).filter(v=>v&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b)));
+}
+function fillSel(id, vals, devLookupKey) {
+  const el=$(id); if (!el) return;
+  const cur=el.value;
+  while(el.options.length>1) el.remove(1);
+  vals.forEach((v)=>{
+    let label = v;
+    if (devLookupKey) {
+      const found = DATA.find(r=>r[devLookupKey.roman]===v);
+      const dev = found && found[devLookupKey.dev];
+      if (dev && dev !== v) label = `${v} / ${dev}`;
+    }
+    el.appendChild(new Option(label, v));
+  });
+  if([...el.options].some(o=>o.value===cur)) el.value=cur;
+}
+function initDrops() {
+  fillSel('fDistrict', uniqVals('district'), {roman:'district',dev:'districtDev'});
+  fillSel('fTehsil',   uniqVals('tehsil'),   {roman:'tehsil',  dev:'tehsilDev'});
+  fillSel('fVillage',  uniqVals('village'),  {roman:'village', dev:'villageDev'});
+  fillSel('fSegment',  uniqVals('segment'),  {roman:'segment', dev:'segmentDev'});
+  fillSel('fPropType', uniqVals('propType'), {roman:'propType',dev:'propTypeDev'});
+  fillSel('fPropSub',  uniqVals('propSub'),  {roman:'propSub', dev:'propSubDev'});
+}
+function cascade() {
+  const t=$('fTehsil').value;
+  const base = t ? DATA.filter(r=>r.tehsil===t) : DATA;
+  fillSel('fVillage', uniqVals('village', base), {roman:'village',dev:'villageDev'});
+  fillSel('fSegment', uniqVals('segment', base), {roman:'segment',dev:'segmentDev'});
+}
+
+/* ============================================================
+   FILTER + SORT
+   ============================================================ */
+function run() {
+  const district= $('fDistrict').value;
+  const tehsil  = $('fTehsil').value;
+  const village = $('fVillage').value;
+  const segment = $('fSegment').value;
+  const search  = $('fSearch').value.trim().toLowerCase();
+  const pType   = $('fPropType').value;
+  const pSub    = $('fPropSub').value;
+  const nh      = $('fNH').value;
+  const unit    = $('fUnit').value;
+  const np      = $('fNP').value;
+  const onlySel = $('fOnlySel').checked;
+
+  let res = DATA;
+  if (district) res = res.filter(r=>r.district===district);
+  if (tehsil)   res = res.filter(r=>r.tehsil===tehsil);
+  if (village)  res = res.filter(r=>r.village===village);
+  if (segment)  res = res.filter(r=>r.segment===segment);
+  if (search)   res = res.filter(r=>{
+    const fields = [r.district,r.districtDev,r.tehsil,r.tehsilDev,r.village,r.villageDev,r.segment,r.segmentDev,r.propType,r.propTypeDev,r.propSub,r.propSubDev];
+    return fields.some(f=>f && String(f).toLowerCase().includes(search));
+  });
+  if (pType) res = res.filter(r=>r.propType===pType);
+  if (pSub)  res = res.filter(r=>r.propSub===pSub);
+  if (nh)    res = res.filter(r=>r.nh===nh);
+  if (unit)  res = res.filter(r=>r.unit===unit);
+  if (np==='N') res = res.filter(r=>r.np===1);
+  if (np==='P') res = res.filter(r=>r.np===0);
+  if (onlySel)  res = res.filter(r=>selSet.has(DATA.indexOf(r)));
+
+  res = [...res].sort((a,b)=>{
+    let va, vb;
+    if (sCol==='inc') { va=a.newRate-a.oldRate; vb=b.newRate-b.oldRate; }
+    else { va=a[sCol]; vb=b[sCol]; }
+    if (va == null) va = '';
+    if (vb == null) vb = '';
+    if (typeof va==='string' || typeof vb==='string') return sDir*String(va).localeCompare(String(vb));
+    return sDir*(va-vb);
+  });
+  res.forEach((r,i)=>r._rk=i+1);
+  filtered = res;
+  renderKPIs();
+  renderTable();
+}
+
+/* ============================================================
+   KPI RENDERER
+   ============================================================ */
+function renderKPIs() {
+  const d=filtered, n=d.length;
+  if (!n) {
+    ['kpiHP','kpiAP','kpiHR'].forEach(id=>$(id).textContent='—');
+    ['kpiHPInfo','kpiAPInfo','kpiHRInfo'].forEach(id=>$(id).innerHTML='');
+    $('tblInfo').textContent='0 records';
+    return;
+  }
+  let maxP=-Infinity, maxPRow=null, maxR=-Infinity, maxRRow=null, sumP=0;
+  d.forEach(r=>{
+    if(r.pct>maxP){maxP=r.pct;maxPRow=r;}
+    if(r.newRate>maxR){maxR=r.newRate;maxRRow=r;}
+    sumP+=r.pct;
+  });
+
+  $('kpiHP').textContent = fmtPct(maxP);
+  if (maxPRow) {
+    $('kpiHPInfo').innerHTML = `
+      <div class="kpi-meta-line">${biCell(maxPRow.tehsil, maxPRow.tehsilDev)}</div>
+      <div class="kpi-meta-line">${biCell(maxPRow.village, maxPRow.villageDev)}</div>
+      <div class="kpi-meta-line kpi-meta-bold">${biCell(maxPRow.propType||maxPRow.segment, maxPRow.propTypeDev||maxPRow.segmentDev)}</div>`;
+  }
+
+  $('kpiAP').textContent = fmtPct(sumP/n);
+  $('kpiAPInfo').innerHTML = `<div class="kpi-meta-line" style="margin-top:32px"><span class="vn" style="font-size:14px">${n.toLocaleString('en-IN')} Entries</span></div>`;
+
+  $('kpiHR').textContent = maxRRow ? fmtRate(maxR, maxRRow.unit) : '—';
+  if (maxRRow) {
+    const u = unitShort(maxRRow.unit);
+    const uDev = maxRRow.unitDev;
+    const rateText = fmtRate(maxR, maxRRow.unit);
+    $('kpiHRInfo').innerHTML = `
+      <div class="kpi-meta-line">${biCell(u, uDev)}</div>
+      <div class="kpi-meta-line">${biCell(maxRRow.village, maxRRow.villageDev)}</div>
+      <div class="kpi-meta-line kpi-meta-bold"><span class="vn">${rateText}</span></div>`;
+  }
+
+  $('tblInfo').textContent = `${n.toLocaleString('en-IN')} records`;
+}
+
+/* ============================================================
+   TABLE RENDERER
+   ============================================================ */
+function renderTable() {
+  const tot = filtered.length;
+  const tb=$('tbody');
+  if(!tot){
+    tb.innerHTML='<tr class="empty-r"><td colspan="16">No matches for the current filters.</td></tr>';
+    return;
+  }
+  tb.innerHTML=filtered.map(r=>{
+    const gi=DATA.indexOf(r);
+    const isSel=selSet.has(gi);
+    const inc=r.newRate-r.oldRate;
+    const pdfHref=r.pdf?(r.pdf+(r.page>1?'#page='+r.page:'')):'';
+    const pc=pctCls(r.pct);
+    const incCls = inc>0?'pct-pos':'pct-0';
+    return `<tr>
+      <td class="cnt"><label class="row-tgl"><input type="checkbox" ${isSel?'checked':''} onchange="tog(${gi},this.checked)"><span class="rt-track"></span></label></td>
+      <td class="cnt" style="font-weight:600;color:var(--navy)">${r._rk??r.rank}</td>
+      <td>${biCell(r.district, r.districtDev)}</td>
+      <td>${biCell(r.tehsil, r.tehsilDev)}</td>
+      <td>${biCell(r.village, r.villageDev)}</td>
+      <td>${biCell(r.segment, r.segmentDev)}</td>
+      <td>${biCell(r.propType, r.propTypeDev)}</td>
+      <td>${biCell(r.propSub, r.propSubDev)}</td>
+      <td class="cnt">${r.np===1?'Normal':'Prime'}</td>
+      <td class="cnt ${r.nh==='Yes'?'yn-yes':'yn-no'}">${r.nh}</td>
+      <td class="num">₹${fmtRaw(r.oldRate)}</td>
+      <td class="num" style="font-weight:600">₹${fmtRaw(r.newRate)}</td>
+      <td class="cnt">${biCell(unitShort(r.unit), r.unitDev)}</td>
+      <td class="num ${incCls}">${inc>0?'₹'+fmtRaw(inc):'₹0'}</td>
+      <td class="num ${pc}">${fmtPct(r.pct)}</td>
+      <td class="cnt">${pdfHref?`<a href="${pdfHref}" target="_blank" rel="noopener noreferrer" class="pdf-link" title="Open PDF at page ${r.page||1}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></a>`:'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function tog(gi, checked) { if(checked) selSet.add(gi); else selSet.delete(gi); }
+
+/* ============================================================
+   PDF EXPORT
+   ============================================================ */
+function exportPDF(){
+  const d=filtered, n=d.length;
+  if (!n) { alert('No records to export.'); return; }
+  let maxP=-Infinity, maxR=-Infinity, maxRRow=null, sumP=0;
+  d.forEach(r=>{
+    if(r.pct>maxP) maxP=r.pct;
+    if(r.newRate>maxR){maxR=r.newRate;maxRRow=r;}
+    sumP+=r.pct;
+  });
+
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({orientation:'l',unit:'mm',format:'a4'});
+  const pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight();
+  const m = 10; let y = m;
+
+  doc.setFontSize(8); doc.setTextColor(100,100,100);
+  doc.text(`Data as per Collector Rate List | ${new Date().toLocaleDateString('en-IN')}`,pw-m,y,{align:'right'}); y+=5;
+  doc.setFontSize(16); doc.setTextColor(10,37,64);
+  doc.text('COLLECTOR RATE DASHBOARD 2026-27',pw/2,y,{align:'center'}); y+=5;
+  doc.setFontSize(10); doc.setTextColor(30,132,73);
+  doc.text('Gurugram Collector Rate',pw/2,y,{align:'center'}); y+=6;
+  doc.setTextColor(0,0,0); doc.setLineWidth(.6);
+  doc.line(m,y,pw-m,y); y+=5;
+
+  doc.setFontSize(9); doc.setTextColor(10,37,64);
+  doc.text(`Highest Increase %: ${fmtPct(maxP)}`,m,y); doc.text(`Average Increase %: ${fmtPct(sumP/n)}`,pw/2,y); y+=5;
+  doc.text(`Highest Current Rate: ${maxRRow?fmtRate(maxR,maxRRow.unit):'—'}`,m,y); doc.text(`Total Entries: ${n}`,pw/2,y); y+=7;
+
+  const body = d.map(r=>[
+    r._rk??r.rank, r.district||'', r.tehsil||'', r.village||'', r.segment||'',
+    r.propType||'', r.propSub||'', r.np===1?'N':'P', r.nh,
+    fmtRaw(r.oldRate), fmtRaw(r.newRate), unitShort(r.unit),
+    fmtRaw(r.newRate-r.oldRate), fmtPct(r.pct), r.pdf?'Link':''
+  ]);
+
+  doc.autoTable({
+    head:[['#','District','Tehsil','Village','Segment','Property Type','Sub Type','N/P','NH','Old Rate','New Rate','Unit','Increase','% Inc','PDF']],
+    body:body, startY:y, margin:{top:m,left:m,right:m,bottom:m}, theme:'grid',
+    styles:{fontSize:6.5,cellPadding:1.5,overflow:'linebreak',halign:'center',valign:'middle',lineColor:[200,200,200]},
+    headStyles:{fillColor:[30,132,73],textColor:[255,255,255],fontStyle:'bold',fontSize:7},
+    bodyStyles:{textColor:[0,0,0]}, alternateRowStyles:{fillColor:[248,250,253]},
+    columnStyles:{0:{halign:'center'},9:{halign:'right'},10:{halign:'right'},12:{halign:'right'},13:{halign:'right'}}
+  });
+
+  y = doc.lastAutoTable.finalY + 5;
+  doc.setFontSize(7); doc.setTextColor(100,100,100);
+  const tC = new Set(DATA.map(r=>r.tehsil)).size, vC = new Set(DATA.map(r=>r.village)).size;
+  doc.text(`Total Records: ${filtered.length} | ${tC} Tehsils • ${vC} Villages | Master Sheet 2026-27`,pw/2,ph-m,{align:'center'});
+  doc.save('Collector_Rate_Dashboard_2026-27.pdf');
+}
+
+/* ============================================================
+   RESET + UI
+   ============================================================ */
+function resetAll(){
+  ['fDistrict','fTehsil','fVillage','fSegment','fPropType','fPropSub','fNH','fUnit','fNP','fTopBot'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  $('fSearch').value=''; $('fYear').value='new'; $('fOnlySel').checked=false;
+  updTgl(); initDrops(); sCol='rank'; sDir=1;
+  document.querySelectorAll('thead th[data-s]').forEach(t=>t.classList.remove('sa','sd'));
+  const fst=document.querySelector('thead th[data-s="rank"]');
+  if(fst) fst.classList.add('sa');
+  run();
+}
+function updTgl(){
+  const on=$('fOnlySel').checked;
+  $('tglSt').textContent=on?'ON':'OFF';
+  $('tglSt').className='tgl-state-text'+(on?'':' off');
+}
+
+/* ============================================================
+   OVERLAY HELPERS
+   ============================================================ */
+function showLoading(msg, sub) {
+  $('loadingOverlay').classList.remove('hidden');
+  $('loadSpinner').classList.remove('hidden');
+  $('loadMsg').textContent = msg || 'Loading…';
+  $('loadSub').textContent = sub || '';
+  $('errBox').classList.add('hidden');
+}
+function hideLoading() { $('loadingOverlay').classList.add('hidden'); }
+function showError(message, detail) {
+  $('loadingOverlay').classList.remove('hidden');
+  $('loadSpinner').classList.add('hidden');
+  $('loadMsg').textContent = ''; $('loadSub').textContent = '';
+  $('errBox').classList.remove('hidden');
+  $('errMsg').textContent = message || 'Unknown error';
+  $('errDetail').textContent = detail || '';
+  console.error('[Dashboard] Data load failed:', message, detail);
+}
+
+/* ============================================================
+   BOOTSTRAP
+   ============================================================ */
+async function bootstrap() {
+  showLoading('Loading Collector Rate data…', 'Fetching live data from Google Sheets');
+  try {
+    DATA = await loadData();
+
+    if (!bootstrap._wired) {
+      ['fDistrict','fTehsil','fVillage','fSegment'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fTehsil')cascade();run();}));
+      ['fPropType','fPropSub','fNH','fUnit','fNP','fYear','fTopBot'].forEach(id=>{const el=$(id);if(el)el.addEventListener('change',run);});
+      $('fSearch').addEventListener('input',run);
+      $('fOnlySel').addEventListener('change',()=>{updTgl();run();});
+      document.querySelectorAll('thead th[data-s]').forEach(th=>{
+        th.addEventListener('click',()=>{
+          const col=th.dataset.s;
+          if(sCol===col) sDir*=-1; else{sCol=col;sDir=1;}
+          document.querySelectorAll('thead th[data-s]').forEach(t=>t.classList.remove('sa','sd'));
+          th.classList.add(sDir===1?'sa':'sd');
+          run();
+        });
+      });
+      bootstrap._wired = true;
+    }
+
+    /* Seed selSet from sheet's Selected column */
+    DATA.forEach((r,i)=>{ if(r.selected) selSet.add(i); });
+
+    /* Wire the "PDF link" reference in header to the first row's PDF (if available) */
+    const firstWithPdf = DATA.find(r=>r.pdf);
+    if (firstWithPdf) {
+      const a = $('pdfLinkRef');
+      if (a) { a.href = firstWithPdf.pdf + (firstWithPdf.page>1?'#page='+firstWithPdf.page:''); }
+    }
+
+    initDrops();
+    const firstTh=document.querySelector('thead th[data-s="rank"]');
+    if(firstTh) firstTh.classList.add('sa');
+    run();
+    hideLoading();
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    const hint = `TROUBLESHOOTING:
+
+1. Ensure the Google Sheet is published to CSV format.
+2. Verify the CSV URL is public and accessible.
+3. Check that the browser console has no CORS errors.
+4. Try clearing browser cache and reloading.
+
+CURRENT:
+- Origin: ${location.protocol}//${location.host || '(local)'}
+- CSV URL: ${CSV_URL}
+- Last Error: ${msg.split('\n').slice(0,3).join('\n')}`;
+    showError('Could not fetch data from Google Sheets.', hint);
+  }
+}
+bootstrap();
+</script>
+</body>
+</html>
